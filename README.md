@@ -1,34 +1,47 @@
 # Complaint Box
 
-A single page for the Office of Student Affairs to record campus complaints and show their progress.
+A single-page complaint tracker for the Office of Student Affairs. Students can report a room issue and follow its status in the same browser.
 
-## Stack
+## Stack and files
 
-- `index.html`: page structure and plain CSS
-- `add.js`: submits complaints
-- `list.js`: reads, searches, filters, and displays complaints
-- `change.js`: updates complaint status
-- Browser `localStorage`: stores complaints without a server or database
+- `index.html` — responsive page, form, complaint list, edit dialog, and plain CSS
+- `add.js` — validates and saves new complaints
+- `list.js` — stores, searches, filters, and renders complaints
+- `change.js` — edits descriptions, confirms deletions, and advances status
+- Browser `localStorage` — persists complaints under the `complaint-box-v1` key
 
-There is no framework, package installation, build step, or separate page. Open `index.html` in a browser to use the app. A local static server also works.
+There is no framework, backend, database, dependency install, or build step for local use.
 
-## Workflow
+## Run locally
 
-1. Enter a title, location, category, and details, then submit.
-2. Find a report with search or the status filter.
-3. Change its status from **Submitted** to **In Progress** or **Resolved**.
+Open `index.html` in a modern browser. If your browser limits storage for local files, serve the repository directory with a static server, for example:
 
-Data is saved under the `complaint-box-v1` localStorage key. It persists on the same browser and device. It does **not** sync between students' devices, so this stack cannot provide a shared complaint list for everyone. A shared list would require a backend or hosted data service outside the specified stack. Anyone who can open this browser can change statuses; there are no user accounts or permissions.
+```sh
+python3 -m http.server 8000
+```
 
-## Git branches
+Then open `http://localhost:8000`. The app reads no environment variables. `.env.example` documents this; a local `.env` placeholder is optional and ignored by Git. The browser does not load either file.
 
-- `main`: stable branch for deployment
-- `dev`: integration branch for new work
-- Each teammate creates a branch from `dev`, commits their work, then opens a pull request into `dev`. Merge tested work from `dev` into `main`.
+## Use the app
 
-## Cloudflare deployment
+1. Enter a room number, choose **Electrical**, **Equipment**, or **Furniture**, describe the problem, and submit.
+2. Search by room number or filter by **New**, **Working**, or **Solved**.
+3. Use **Start work** and **Mark solved** to advance one step at a time. A solved complaint cannot advance or revert through the interface.
+4. Use **Edit** to update the description or **Delete** to remove a complaint after confirmation.
 
-In the repository owner's Cloudflare account, open **Workers & Pages → Create application**, connect the GitHub repository, and select `main` as the production branch. Set the build command to copy only the app files into the static assets directory:
+Each saved complaint has an `id`, `roomNumber`, `location`, `title`, `category`, `description`, `status`, and `createdAt`. The current form sets the title to `Room <number>` and the location to the entered room number. Older `Submitted`, `In Progress`, and `Resolved` entries are mapped to the current status names when the page loads.
+
+The data stays in the browser and device where it was entered. It does **not** sync across different students' devices. A shared complaint list needs a backend or hosted data service outside this project's specified stack. There are no user accounts or permissions, so anyone with access to this browser can change its saved complaints.
+
+## Git workflow
+
+- `main` is the deployment branch.
+- `dev` is the integration branch.
+- Each teammate works on a feature branch from `dev`, then opens a pull request into `dev`. Merge reviewed work from `dev` into `main`.
+
+## Cloudflare Worker deployment
+
+In the repository owner's Cloudflare account, open **Workers & Pages → Create application**, connect this GitHub repository, and select `main` as the production branch. Use this build command to stage only the four app files as public assets:
 
 ```sh
 mkdir -p dist && cp index.html add.js list.js change.js dist/
@@ -40,4 +53,4 @@ Set the deploy command to:
 npx wrangler deploy --assets dist --name complaint-box-team-alpha --compatibility-date 2026-12-30
 ```
 
-Use `complaint-box-team-alpha` as the Worker name in Cloudflare too. Enable its free `workers.dev` address. Cloudflare's Git integration then deploys each push to `main`. The owner must complete the Cloudflare account and GitHub authorization in the dashboard. Deployment hosts the files; it does not make localStorage data shared between visitors.
+Use `complaint-box-team-alpha` as the Worker name and enable its free `workers.dev` address. Once the repository owner authorizes the Git connection in Cloudflare, pushes to `main` trigger deployment. Hosting the page does not synchronize localStorage between visitors.
