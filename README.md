@@ -28,10 +28,16 @@ Data is saved under the `complaint-box-v1` localStorage key. It persists on the 
 
 ## Cloudflare deployment
 
-In the repository owner's Cloudflare account, open **Workers & Pages → Create application**, connect the GitHub repository, and select `main` as the production branch. Leave the build command empty. Set the deploy command to:
+In the repository owner's Cloudflare account, open **Workers & Pages → Create application**, connect the GitHub repository, and select `main` as the production branch. Set the build command to copy only the app files into the static assets directory:
 
 ```sh
-npx wrangler deploy --assets . --name complaint-box-team-alpha --compatibility-date 2026-12-30
+mkdir -p dist && cp index.html add.js list.js change.js dist/
+```
+
+Set the deploy command to:
+
+```sh
+npx wrangler deploy --assets dist --name complaint-box-team-alpha --compatibility-date 2026-12-30
 ```
 
 Use `complaint-box-team-alpha` as the Worker name in Cloudflare too. Enable its free `workers.dev` address. Cloudflare's Git integration then deploys each push to `main`. The owner must complete the Cloudflare account and GitHub authorization in the dashboard. Deployment hosts the files; it does not make localStorage data shared between visitors.
