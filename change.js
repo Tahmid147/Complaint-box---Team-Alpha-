@@ -1,14 +1,16 @@
 (() => {
   "use strict";
 
-  const storageKey = "complaint-box-v1";
   const statuses = Object.freeze(["New", "Working", "Solved"]);
   const list = document.getElementById("complaint-list");
   const modal = document.getElementById("edit-modal");
   const form = document.getElementById("edit-form");
   const idField = document.getElementById("edit-complaint-id");
+  const roomField = document.getElementById("edit-room-number");
+  const categoryField = document.getElementById("edit-category");
   const descriptionField = document.getElementById("edit-description");
   const error = document.getElementById("edit-error");
+  const categories = new Set(["Electrical", "Equipment", "Furniture"]);
   const complaintForm = document.getElementById("complaint-form");
   const formError = document.getElementById("form-error");
   const formMessage = document.getElementById("form-message");
@@ -28,15 +30,11 @@
   complaintForm.addEventListener("submit", () => { formError.textContent = ""; });
 
   function readComplaints() {
-    const value = localStorage.getItem(storageKey);
-    const complaints = value === null ? [] : JSON.parse(value);
-    if (!Array.isArray(complaints)) throw new Error("Complaint data is unavailable.");
-    return complaints;
+    return getComplaints();
   }
 
   function writeComplaints(complaints) {
-    localStorage.setItem(storageKey, JSON.stringify(complaints));
-    window.dispatchEvent(new Event("complaints-changed"));
+    saveComplaints(complaints);
   }
 
   function findComplaint(complaints, id) {
@@ -59,10 +57,12 @@
       const complaint = findComplaint(readComplaints(), id);
       if (!complaint) return false;
       idField.value = String(complaint.id);
+      roomField.value = String(complaint.roomNumber || complaint.location || "");
+      categoryField.value = String(complaint.category || "");
       descriptionField.value = String(complaint.description || "");
       error.textContent = "";
       if (!modal.open) modal.showModal();
-      descriptionField.focus();
+      roomField.focus();
       return true;
     } catch {
       showError("Could not open this complaint. Check that browser storage is available.");
@@ -70,15 +70,33 @@
     }
   }
 
-  function saveDescription(id, description) {
-    const cleaned = String(description || "").trim();
-    if (!cleaned) {
+  function saveChanges(id, details) {
+    const roomNumber = String(details.roomNumber || "").trim();
+    const category = String(details.category || "").trim();
+    const description = String(details.description || "").trim();
+    if (!roomNumber) {
+      showError("Enter a room number before saving.", true);
+      roomField.focus();
+      return false;
+    }
+    if (roomNumber.length > 40) {
+      showError("Keep the room number under 40 characters.", true);
+      roomField.focus();
+      return false;
+    }
+    if (!categories.has(category)) {
+      showError("Choose a category before saving.", true);
+      categoryField.focus();
+      return false;
+    }
+    if (!description) {
       showError("Enter a description before saving.", true);
       descriptionField.focus();
       return false;
     }
-    if (cleaned.length > 1000) {
+    if (description.length > 1000) {
       showError("Keep the description under 1,000 characters.", true);
+      descriptionField.focus();
       return false;
     }
     try {
@@ -88,10 +106,32 @@
         showError("This complaint could not be found.", true);
         return false;
       }
-      complaint.description = cleaned;
+      complaint.roomNumber = roomNumber;
+      complaint.location = roomNumber;
+      complaint.title = /^room\b/i.test(roomNumber) ? roomNumber : `Room ${roomNumber}`;
+      complaint.category = category;
+      complaint.description = description;
       writeComplaints(complaints);
       closeEdit();
       return true;
+    } catch {
+      showError("Could not save the complaint. Check that browser storage is available.", true);
+      return false;
+    }
+  }
+
+  function saveDescription(id, description) {
+    try {
+      const complaint = findComplaint(readComplaints(), id);
+      if (!complaint) {
+        showError("This complaint could not be found.", true);
+        return false;
+      }
+      return saveChanges(id, {
+        roomNumber: complaint.roomNumber,
+        category: complaint.category,
+        description
+      });
     } catch {
       showError("Could not save the description. Check that browser storage is available.", true);
       return false;
@@ -135,94 +175,8 @@
     }
   }
 
-  // The current list script still exposes its earlier status array. Keep its
-  // helpers usable by add.js while moving existing saved reports to this flow.
-  function alignStatusVocabulary() {
-    if (typeof STATUSES !== "undefined" && Array.isArray(STATUSES) && !Object.isFrozen(STATUSES)) {
-      STATUSES.splice(0, STATUSES.length, ...statuses);
-    }
-
-    try {
-      const complaints = readComplaints();
-      const previousStatuses = { Submitted: "New", "In Progress": "Working", Resolved: "Solved" };
-      let changed = false;
-      for (const complaint of complaints) {
-        if (Object.hasOwn(previousStatuses, complaint.status)) {
-          complaint.status = previousStatuses[complaint.status];
-          changed = true;
-        }
-      }
-      if (changed) writeComplaints(complaints);
-      else if (typeof renderComplaints === "function") renderComplaints();
-    } catch {
-      // Leave unreadable storage untouched so it can be recovered manually.
-    }
-    enhanceCards();
-  }
-
-  // Give cards rendered by the current list script the requested actions.
-  // A future list renderer that supplies its own action buttons is left alone.
-  function enhanceCards() {
-    let complaints;
-    try {
-      complaints = readComplaints();
-    } catch {
-      return;
-    }
-
-    for (const card of list.querySelectorAll("article")) {
-      const legacySelect = card.querySelector("select[data-complaint-id]");
-      const existingAction = card.querySelector("button[data-action][data-id]");
-      const id = existingAction?.dataset.id ?? legacySelect?.dataset.complaintId;
-      const complaint = id === undefined ? null : findComplaint(complaints, id);
-      if (!complaint) continue;
-
-      const badge = card.querySelector(".badge, .status-badge");
-      if (badge && badge.dataset.status !== complaint.status) badge.dataset.status = complaint.status;
-      if (!legacySelect || existingAction) continue;
-
-      legacySelect.parentElement.hidden = true;
-      const actions = document.createElement("div");
-      actions.className = "card-actions";
-      for (const [action, label] of [
-        ["advance", complaint.status === "New" ? "Start work" : complaint.status === "Working" ? "Mark solved" : "Solved"],
-        ["edit", "Edit"],
-        ["delete", "Delete"]
-      ]) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.action = action;
-        button.dataset.id = String(complaint.id);
-        button.textContent = label;
-        if (action === "advance" && complaint.status === "Solved") button.disabled = true;
-        actions.append(button);
-      }
-      card.append(actions);
-    }
-  }
-
-  new MutationObserver(enhanceCards).observe(list, { childList: true, subtree: true });
-  window.addEventListener("DOMContentLoaded", alignStatusVocabulary);
-
-  // The old list's status select accepts arbitrary jumps. Intercept it so
-  // only its immediate next status can ever be saved.
-  list.addEventListener("change", (event) => {
-    const select = event.target;
-    if (!select.matches?.("select[data-complaint-id]")) return;
-    event.stopImmediatePropagation();
-    try {
-      const complaint = findComplaint(readComplaints(), select.dataset.complaintId);
-      if (!complaint) return;
-      const next = statuses[statuses.indexOf(complaint.status) + 1];
-      if (select.value === next) advance(complaint.id);
-      else select.value = complaint.status;
-    } catch {
-      showError("Could not update the status. Check that browser storage is available.");
-    }
-  }, true);
-
   list.addEventListener("click", (event) => {
-    const button = event.target.closest('button[data-action][data-id]');
+    const button = event.target.closest?.('button[data-action][data-id]');
     if (!button || !list.contains(button)) return;
     const { action, id } = button.dataset;
     if (action === "advance") advance(id);
@@ -232,8 +186,14 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    saveDescription(idField.value, descriptionField.value);
+    saveChanges(idField.value, {
+      roomNumber: roomField.value,
+      category: categoryField.value,
+      description: descriptionField.value
+    });
   });
+  form.addEventListener("input", () => { error.textContent = ""; });
+  form.addEventListener("change", () => { error.textContent = ""; });
   document.getElementById("edit-cancel-btn").addEventListener("click", closeEdit);
   modal.addEventListener("close", () => {
     form.reset();
@@ -242,6 +202,7 @@
 
   window.ComplaintActions = Object.freeze({
     edit,
+    saveChanges,
     saveDescription,
     delete: deleteComplaint,
     advance,

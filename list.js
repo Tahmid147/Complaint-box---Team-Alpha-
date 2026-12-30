@@ -1,10 +1,23 @@
 const STORAGE_KEY = "complaint-box-v1";
-const STATUSES = ["Submitted", "In Progress", "Resolved"];
+const STATUSES = Object.freeze(["New", "Working", "Solved"]);
+const LEGACY_STATUSES = Object.freeze({
+  Submitted: "New",
+  "In Progress": "Working",
+  Resolved: "Solved"
+});
 
 function getComplaints() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(stored) ? stored : [];
+    if (!Array.isArray(stored)) return [];
+    return stored
+      .filter((complaint) => complaint && typeof complaint === "object" && !Array.isArray(complaint))
+      .map((complaint) => ({
+        ...complaint,
+        roomNumber: complaint.roomNumber ?? complaint.room ?? complaint.location ?? "",
+        status: (Object.hasOwn(LEGACY_STATUSES, complaint.status) ? LEGACY_STATUSES[complaint.status] : null) ??
+          (STATUSES.includes(complaint.status) ? complaint.status : "New")
+      }));
   } catch {
     return [];
   }
@@ -17,13 +30,11 @@ function saveComplaints(complaints) {
 
 function renderComplaints() {
   const list = document.getElementById("complaint-list");
-  const query = document.getElementById("search").value.trim().toLocaleLowerCase();
-  const filter = document.getElementById("filter").value;
+  const query = document.getElementById("search-room").value.trim().toLocaleLowerCase();
+  const filter = document.getElementById("filter-status").value;
   const complaints = getComplaints().filter((complaint) => {
-    const matchesStatus = filter === "all" || complaint.status === filter;
-    const searchable = [complaint.title, complaint.location, complaint.category, complaint.description]
-      .map((value) => String(value || "")).join(" ").toLocaleLowerCase();
-    return matchesStatus && searchable.includes(query);
+    const room = String(complaint.roomNumber).toLocaleLowerCase();
+    return room.includes(query) && (filter === "all" || complaint.status === filter);
   });
 
   list.replaceChildren();
@@ -31,7 +42,9 @@ function renderComplaints() {
   if (complaints.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty";
-    empty.textContent = query || filter !== "all" ? "No complaints match your search." : "No complaints yet. Submit the first report.";
+    empty.textContent = query || filter !== "all"
+      ? "No complaints match this room or status."
+      : "No complaints yet. Submit the first report.";
     list.append(empty);
     return;
   }
@@ -40,10 +53,15 @@ function renderComplaints() {
     const card = document.createElement("article");
     const top = document.createElement("div");
     top.className = "card-top";
+
     const title = document.createElement("h3");
-    title.textContent = complaint.title;
+    const roomLabel = String(complaint.roomNumber).trim();
+    title.textContent = roomLabel
+      ? (/^room\b/i.test(roomLabel) ? roomLabel : `Room ${roomLabel}`)
+      : "Room not specified";
     const badge = document.createElement("span");
-    badge.className = `badge${complaint.status === "In Progress" ? " progress" : complaint.status === "Resolved" ? " resolved" : ""}`;
+    badge.className = "badge";
+    badge.dataset.status = complaint.status;
     badge.textContent = complaint.status;
     top.append(title, badge);
 
@@ -51,29 +69,31 @@ function renderComplaints() {
     meta.className = "meta";
     const date = new Date(complaint.createdAt);
     const dateText = Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleDateString();
-    meta.textContent = `${complaint.category} · ${complaint.location} · ${dateText}`;
+    meta.textContent = `${complaint.category || "Uncategorized"} · ${dateText}`;
+
     const description = document.createElement("p");
     description.className = "description";
-    description.textContent = complaint.description;
+    description.textContent = complaint.description || "No description provided.";
 
-    const controls = document.createElement("div");
-    controls.className = "status-control";
-    const label = document.createElement("label");
-    const select = document.createElement("select");
-    const selectId = `status-${complaint.id}`;
-    select.id = selectId;
-    select.dataset.complaintId = complaint.id;
-    label.htmlFor = selectId;
-    label.textContent = "Status";
-    for (const status of STATUSES) {
-      const option = document.createElement("option");
-      option.value = status;
-      option.textContent = status;
-      select.append(option);
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+    for (const [action, label] of [
+      ["advance", complaint.status === "New" ? "Start work" : complaint.status === "Working" ? "Mark solved" : "Solved"],
+      ["edit", "Edit"],
+      ["delete", "Delete"]
+    ]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.action = action;
+      button.dataset.id = String(complaint.id);
+      button.textContent = label;
+      if (complaint.id == null || (action === "advance" && complaint.status === "Solved")) {
+        button.disabled = true;
+      }
+      actions.append(button);
     }
-    select.value = complaint.status;
-    controls.append(label, select);
-    card.append(top, meta, description, controls);
+
+    card.append(top, meta, description, actions);
     list.append(card);
   }
 }
@@ -82,6 +102,17 @@ window.addEventListener("complaints-changed", renderComplaints);
 window.addEventListener("storage", (event) => {
   if (event.key === STORAGE_KEY) renderComplaints();
 });
-document.getElementById("search").addEventListener("input", renderComplaints);
-document.getElementById("filter").addEventListener("change", renderComplaints);
+const searchRoom = document.getElementById("search-room");
+const filterStatus = document.getElementById("filter-status");
+searchRoom.addEventListener("input", renderComplaints);
+filterStatus.addEventListener("change", renderComplaints);
+searchRoom.value = "";
+filterStatus.value = "all";
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    searchRoom.value = "";
+    filterStatus.value = "all";
+    renderComplaints();
+  }
+});
 renderComplaints();

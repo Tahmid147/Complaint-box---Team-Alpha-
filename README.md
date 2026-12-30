@@ -27,7 +27,7 @@ Then open `http://localhost:8000`. The app reads no environment variables. `.env
 1. Enter a room number, choose **Electrical**, **Equipment**, or **Furniture**, describe the problem, and submit.
 2. Search by room number or filter by **New**, **Working**, or **Solved**.
 3. Use **Start work** and **Mark solved** to advance one step at a time. A solved complaint cannot advance or revert through the interface.
-4. Use **Edit** to update the description or **Delete** to remove a complaint after confirmation.
+4. Use **Edit** to update the room number, category, and description, or **Delete** to remove a complaint after confirmation.
 
 Each saved complaint has an `id`, `roomNumber`, `location`, `title`, `category`, `description`, `status`, and `createdAt`. The current form sets the title to `Room <number>` and the location to the entered room number. Older `Submitted`, `In Progress`, and `Resolved` entries are mapped to the current status names when the page loads.
 
