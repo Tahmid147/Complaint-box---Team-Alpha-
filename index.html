@@ -3,100 +3,358 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173f44">
+  <meta name="theme-color" content="#153d3b">
+  <meta name="description" content="Report and track room maintenance complaints with the Office of Student Affairs.">
   <title>Complaint Box | Office of Student Affairs</title>
   <style>
-    :root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #193237; background: #f5f7f4; }
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #183433;
+      background: #153d3b;
+      line-height: 1.5;
+      --gutter: clamp(14px, 3vw, 32px);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; }
+    html, body { max-width: 100%; margin: 0; padding: 0; overflow-x: clip; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; background: #f3f6f4; }
     button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-    .wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
-    header { background: #173f44; color: #fff; padding: 32px 0 40px; }
-    .eyebrow { margin: 0 0 8px; color: #b8ded2; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.04em; }
-    header p:last-child { max-width: 590px; line-height: 1.6; color: #e0eeea; }
-    main { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: -18px; padding-bottom: 48px; }
-    section { background: #fff; border: 1px solid #dce5df; border-radius: 16px; box-shadow: 0 6px 24px #163b3210; padding: 24px; }
-    h2 { margin: 0 0 8px; font-size: 1.4rem; }
-    .hint { margin: 0 0 20px; color: #5b7073; line-height: 1.5; }
-    label { display: block; margin: 16px 0 6px; font-weight: 650; font-size: .92rem; }
-    input, select, textarea { width: 100%; border: 1px solid #b8c8c4; border-radius: 8px; padding: 10px 12px; background: #fff; color: #193237; }
-    textarea { min-height: 110px; resize: vertical; }
-    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid #83c9b3; outline-offset: 2px; }
-    .primary { width: 100%; margin-top: 20px; padding: 12px 16px; color: #fff; background: #17665b; border: 0; border-radius: 8px; font-weight: 700; }
-    .primary:hover { background: #115247; }
-    .toolbar { display: grid; grid-template-columns: 1fr 160px; gap: 10px; margin: 20px 0; }
-    .count { margin: 0; color: #5b7073; font-size: .9rem; }
-    .cards { display: grid; gap: 12px; margin-top: 14px; }
-    article { border: 1px solid #dce5df; border-radius: 12px; padding: 17px; overflow-wrap: anywhere; }
-    .card-top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
-    h3 { margin: 0; font-size: 1.08rem; }
-    .badge { flex: none; padding: 5px 9px; border-radius: 100px; background: #e5edf0; color: #315767; font-size: .75rem; font-weight: 700; }
-    .badge.progress { background: #fff0d4; color: #865418; }
-    .badge.resolved { background: #daf1e4; color: #176447; }
-    .meta { margin: 8px 0 12px; color: #607378; font-size: .82rem; }
-    .description { white-space: pre-wrap; margin: 0; line-height: 1.55; }
-    .status-control { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e5ece8; }
-    .status-control label { margin: 0; white-space: nowrap; }
-    .status-control select { max-width: 180px; margin-left: auto; }
-    .empty { padding: 30px 10px; text-align: center; color: #607378; border: 1px dashed #b8c8c4; border-radius: 12px; }
-    .message { min-height: 1.3em; margin: 10px 0 0; color: #176447; font-size: .9rem; }
-    footer { padding: 0 0 30px; color: #607378; text-align: center; font-size: .85rem; }
-    @media (max-width: 720px) { main { grid-template-columns: 1fr; } .toolbar { grid-template-columns: 1fr; } }
+    button { cursor: pointer; touch-action: manipulation; }
+    .container {
+      width: min(1200px, calc(100% - var(--gutter) - var(--gutter) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      margin-inline: auto;
+    }
+    .site-header, .hero { background: #153d3b; color: #fff; }
+    .site-header { padding-top: env(safe-area-inset-top); }
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 0;
+      padding-block: clamp(14px, 2vw, 22px);
+    }
+    .brand { font-size: clamp(1rem, 1.3vw, 1.15rem); font-weight: 800; letter-spacing: -.025em; }
+    .office-name { color: #cae2db; font-size: clamp(.8rem, 1vw, .9rem); }
+    .hero { padding-block: clamp(24px, 3vw, 44px) clamp(58px, 4.5vw, 78px); }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #b9ded1;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 740px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.9rem);
+      line-height: 1.1;
+      letter-spacing: -.05em;
+      overflow-wrap: anywhere;
+    }
+    .hero-copy { max-width: 580px; margin: clamp(10px, 1.5vw, 16px) 0 0; color: #d9eae4; font-size: clamp(.95rem, 1.25vw, 1.1rem); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      align-content: start;
+      gap: clamp(16px, 2vw, 28px);
+      flex: 1;
+      min-width: 0;
+      margin-top: -34px;
+      padding-bottom: clamp(32px, 3.5vw, 52px);
+    }
+    .workspace > *, .panel, .panel-heading, .filters > *, .complaint-list > * { min-width: 0; }
+    .panel {
+      position: relative;
+      padding: clamp(18px, 2.25vw, 28px);
+      background: #fff;
+      border: 1px solid #dce7e2;
+      border-radius: clamp(14px, 1.5vw, 20px);
+      box-shadow: 0 14px 36px rgb(21 61 59 / 10%);
+    }
+    .panel-heading { margin-bottom: clamp(16px, 1.8vw, 22px); }
+    h2 { margin: 0; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.25; letter-spacing: -.025em; }
+    .panel-heading p { margin: 7px 0 0; color: #526b65; font-size: .95rem; }
+    #complaint-form { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 0 18px; }
+    .field { min-width: 0; margin-bottom: 14px; }
+    label { display: block; margin-bottom: 7px; font-size: .9rem; font-weight: 700; }
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 11px 13px;
+      color: #183433;
+      background: #fff;
+      border: 1px solid #a9c0b7;
+      border-radius: 9px;
+      font-size: 1rem;
+    }
+    input::placeholder, textarea::placeholder { color: #667d75; }
+    textarea { min-height: 128px; resize: vertical; }
+    :is(input, select, textarea, button):focus-visible { outline: 3px solid #62b996; outline-offset: 3px; }
+    .field-help { margin: 6px 0 0; color: #526b65; font-size: .82rem; }
+    #complaint-form > .field:last-of-type { margin-bottom: 10px; }
+    .error, .form-message { margin: 0 0 10px; font-size: .88rem; font-weight: 650; }
+    .error { color: #9b2424; }
+    .form-message { color: #36564a; }
+    .error:empty, .form-message:empty { display: none; }
+    #form-error:not(:empty), .form-message[data-tone="error"], .form-message[data-tone="success"] {
+      padding: 9px 11px;
+      border: 1px solid;
+      border-radius: 8px;
+    }
+    #form-error:not(:empty), .form-message[data-tone="error"] { color: #8f2525; background: #fff1ef; border-color: #e8c2bd; }
+    .form-message[data-tone="success"] { color: #16543c; background: #edf8f1; border-color: #b7dbc6; }
+    .primary-button, .secondary-button {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-weight: 750;
+      transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .primary-button { color: #fff; background: #126e54; border: 1px solid #126e54; }
+    .secondary-button { color: #23483d; background: #fff; border: 1px solid #9eb9ac; }
+    .primary-button:active, .secondary-button:active, .complaint-list button:active { transform: translateY(1px); }
+    #complaint-form .primary-button { width: 100%; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+    .filters .field { margin: 0; }
+    #count { margin: 0; color: #526b65; font-size: .86rem; }
+    #count:empty { display: none; }
+    .complaint-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; margin-top: 12px; }
+    .complaint-list article {
+      min-width: 0;
+      padding: clamp(16px, 1.8vw, 22px);
+      background: #fff;
+      border: 1px solid #d5e3db;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+    .complaint-list article + article { margin-top: 2px; }
+    .complaint-list :is(.card-top, .card-header, .complaint-header) {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .complaint-list h3 { min-width: 0; margin: 0; font-size: clamp(1.02rem, 1.4vw, 1.2rem); line-height: 1.35; }
+    .complaint-list .meta { margin: 8px 0 12px; color: #526b65; font-size: .84rem; line-height: 1.45; }
+    .complaint-list .description { margin: 0; line-height: 1.55; white-space: pre-wrap; }
+    .complaint-list .status-control[hidden] { display: none; }
+    .complaint-list :is(.card-actions, .complaint-actions, .actions) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #e1eae5;
+    }
+    .complaint-list button {
+      min-height: 44px;
+      max-width: 100%;
+      padding: 10px 14px;
+      color: #175c47;
+      background: #f0f8f3;
+      border: 1px solid #a7cfb6;
+      border-radius: 9px;
+      font-weight: 700;
+      transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .complaint-list button[data-action="advance"] { color: #fff; background: #126e54; border-color: #126e54; }
+    .complaint-list button[data-action="delete"] { color: #9b2424; background: #fff5f4; border-color: #e3b5b0; }
+    .complaint-list button:disabled,
+    .complaint-list button[data-action="advance"]:disabled {
+      color: #65766d;
+      background: #edf2ef;
+      border-color: #d5e3db;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .complaint-list :is(.badge, .status-badge, [data-status]) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      max-width: 100%;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: #244c72;
+      background: #e6f0fb;
+    }
+    .complaint-list :is(.badge.working, .status-badge.working, [data-status="Working"]) { color: #69410c; background: #fff0ce; }
+    .complaint-list :is(.badge.solved, .status-badge.solved, [data-status="Solved"]) { color: #16543c; background: #d9f2e4; }
+    .complaint-list :is(.badge.new, .status-badge.new, [data-status="New"]) { color: #244c72; background: #e6f0fb; }
+    .empty { margin: 0; padding: clamp(24px, 3vw, 38px) 16px; color: #526b65; text-align: center; border: 1px dashed #a9c0b7; border-radius: 12px; background: #f9fbf9; }
+    .site-footer {
+      width: 100%;
+      margin-top: auto;
+      padding-block: 11px calc(11px + env(safe-area-inset-bottom));
+      color: #c7ddd5;
+      background: #153d3b;
+      border-top: 1px solid #2d5a51;
+      font-size: .82rem;
+      text-align: center;
+    }
+    .edit-modal {
+      width: min(520px, calc(100% - 32px));
+      max-height: min(90dvh, 780px);
+      margin: auto;
+      padding: 0;
+      color: #183433;
+      background: #fff;
+      border: 1px solid #dce7e2;
+      border-radius: 18px;
+      box-shadow: 0 24px 65px rgb(0 0 0 / 24%);
+      overflow: hidden;
+    }
+    .edit-modal::backdrop { background: rgb(11 31 29 / 58%); backdrop-filter: blur(5px); }
+    .edit-modal form { display: flex; flex-direction: column; min-height: 0; max-height: min(90dvh, 780px); padding: clamp(20px, 3vw, 30px); overflow-y: auto; overscroll-behavior: contain; }
+    .edit-modal .field { margin-top: 20px; }
+    .modal-actions { position: sticky; bottom: 0; display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin: 0 -4px -4px; padding: 12px 4px 4px; background: #fff; }
+    @media (hover: hover) {
+      .primary-button:hover, .complaint-list button[data-action="advance"]:hover:not(:disabled) { background: #0d5944; border-color: #0d5944; }
+      .secondary-button:hover { background: #f0f7f2; }
+      .complaint-list button:hover:not(:disabled) { border-color: #779d85; }
+      .complaint-list button[data-action="delete"]:hover:not(:disabled) { background: #ffe9e7; border-color: #cb8881; }
+    }
+    @media (min-width: 560px) {
+      .header-inner { flex-direction: row; justify-content: space-between; align-items: center; gap: 16px; }
+      .office-name { text-align: right; }
+      .filters { grid-template-columns: minmax(0, 1fr) minmax(150px, 190px); }
+      .complaint-list :is(.card-top, .card-header, .complaint-header) { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    }
+    @media (min-width: 600px) and (max-width: 959px) {
+      #complaint-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #complaint-form > .field:nth-of-type(3), #form-error, #form-message { grid-column: 1 / -1; }
+      #complaint-form .primary-button { width: auto; justify-self: start; }
+    }
+    @media (min-width: 960px) {
+      .workspace { grid-template-columns: minmax(0, 390px) minmax(0, 1fr); }
+      #complaint-form .primary-button { width: auto; justify-self: start; }
+      #description { min-height: 112px; }
+      .complaint-list button { min-height: 40px; }
+    }
+    @media (max-width: 599px) {
+      .edit-modal {
+        position: fixed;
+        inset: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: 90dvh;
+        margin: 0;
+        border-radius: 20px 20px 0 0;
+      }
+      .edit-modal form { max-height: 90dvh; padding: 22px max(18px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+      .modal-actions { flex-direction: column-reverse; padding-bottom: env(safe-area-inset-bottom); }
+      .modal-actions button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
   </style>
-  <script src="list.js" defer></script>
-  <script src="add.js" defer></script>
   <script src="change.js" defer></script>
+  <script src="add.js" defer></script>
+  <script src="list.js" defer></script>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <p class="eyebrow">Office of Student Affairs</p>
-      <h1>Complaint Box</h1>
-      <p>Report a campus issue and follow its progress in one place.</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <span class="brand">Complaint Box</span>
+      <span class="office-name">Office of Student Affairs</span>
     </div>
   </header>
-  <main class="wrap">
-    <section aria-labelledby="add-heading">
-      <h2 id="add-heading">Report an issue</h2>
-      <p class="hint">Tell us what needs attention and where to find it.</p>
+
+  <div class="hero">
+    <div class="container">
+      <p class="eyebrow">Campus care, made visible</p>
+      <h1>A better way to report room issues.</h1>
+      <p class="hero-copy">Tell us what needs fixing. Follow each complaint from a new report through to a solved issue.</p>
+    </div>
+  </div>
+
+  <main class="container workspace">
+    <section class="panel" aria-labelledby="new-complaint-heading">
+      <div class="panel-heading">
+        <h2 id="new-complaint-heading">New complaint</h2>
+        <p>Give us the room and a clear description of the problem.</p>
+      </div>
       <form id="complaint-form">
-        <label for="title">Issue title</label>
-        <input id="title" name="title" maxlength="100" placeholder="e.g. Broken fan" required>
-        <label for="location">Location</label>
-        <input id="location" name="location" maxlength="100" placeholder="e.g. Room 203" required>
-        <label for="category">Category</label>
-        <select id="category" name="category" required>
-          <option value="">Choose a category</option>
-          <option>Facilities</option>
-          <option>Technology</option>
-          <option>Cleanliness</option>
-          <option>Safety</option>
-          <option>Other</option>
-        </select>
-        <label for="description">Details</label>
-        <textarea id="description" name="description" maxlength="1000" placeholder="What happened?" required></textarea>
-        <button class="primary" type="submit">Submit complaint</button>
-        <p id="form-message" class="message" role="status" aria-live="polite"></p>
+        <div class="field">
+          <label for="room-number">Room number</label>
+          <input id="room-number" name="roomNumber" type="text" maxlength="40" autocomplete="off" placeholder="e.g. 203" required>
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select a category</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Equipment">Equipment</option>
+            <option value="Furniture">Furniture</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="description">What is wrong?</label>
+          <textarea id="description" name="description" maxlength="1000" placeholder="Describe the issue so it can be found and fixed." required></textarea>
+          <p class="field-help">Please include any details that will help locate the problem.</p>
+        </div>
+        <p id="form-error" class="error" role="alert" aria-live="polite"></p>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        <button class="primary-button" type="submit">Submit complaint</button>
       </form>
     </section>
-    <section aria-labelledby="list-heading">
-      <h2 id="list-heading">Complaint progress</h2>
-      <p class="hint">Browse reports and update their status as work moves forward.</p>
-      <div class="toolbar">
-        <input id="search" type="search" placeholder="Search complaints" aria-label="Search complaints">
-        <select id="filter" aria-label="Filter by status">
-          <option value="all">All statuses</option>
-          <option value="Submitted">Submitted</option>
-          <option value="In Progress">In progress</option>
-          <option value="Resolved">Resolved</option>
-        </select>
+
+    <section class="panel" aria-labelledby="complaints-heading">
+      <div class="panel-heading">
+        <h2 id="complaints-heading">Complaints</h2>
+        <p>Search by room and see how work is progressing.</p>
       </div>
-      <p id="count" class="count" aria-live="polite"></p>
-      <div id="complaint-list" class="cards"></div>
+      <div class="filters" role="search">
+        <div class="field">
+          <label for="search">Search room number</label>
+          <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="Enter a room number">
+        </div>
+        <div class="field">
+          <label for="filter">Status</label>
+          <select id="filter" autocomplete="off">
+            <option value="all" selected>All statuses</option>
+            <option value="New">New</option>
+            <option value="Working">Working</option>
+            <option value="Solved">Solved</option>
+          </select>
+        </div>
+      </div>
+      <p id="count" aria-live="polite"></p>
+      <div id="complaint-list" class="complaint-list" aria-live="polite">
+        <p class="empty">No complaints yet. New reports will appear here.</p>
+      </div>
     </section>
   </main>
-  <footer class="wrap">Saved in this browser on this device.</footer>
+
+  <dialog id="edit-modal" class="edit-modal" aria-labelledby="edit-heading">
+    <form id="edit-form" novalidate>
+      <h2 id="edit-heading">Edit complaint</h2>
+      <p class="field-help">Update the description to help explain the issue.</p>
+      <input id="edit-complaint-id" name="complaintId" type="hidden">
+      <div class="field">
+        <label for="edit-description">What is wrong?</label>
+        <textarea id="edit-description" name="description" maxlength="1000" required></textarea>
+      </div>
+      <p id="edit-error" class="error" role="alert" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button id="edit-cancel-btn" class="secondary-button" type="button">Cancel</button>
+        <button class="primary-button" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer"><div class="container">Developed by Team Apollo</div></footer>
 </body>
 </html>
