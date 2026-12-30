@@ -143,7 +143,6 @@
     .complaint-list h3 { min-width: 0; margin: 0; font-size: clamp(1.02rem, 1.4vw, 1.2rem); line-height: 1.35; }
     .complaint-list .meta { margin: 8px 0 12px; color: #526b65; font-size: .84rem; line-height: 1.45; }
     .complaint-list .description { margin: 0; line-height: 1.55; white-space: pre-wrap; }
-    .complaint-list .status-control[hidden] { display: none; }
     .complaint-list :is(.card-actions, .complaint-actions, .actions) {
       display: flex;
       flex-wrap: wrap;
@@ -196,11 +195,12 @@
     .site-footer {
       width: 100%;
       margin-top: auto;
-      padding-block: 11px calc(11px + env(safe-area-inset-bottom));
-      color: #c7ddd5;
+      padding-block: 14px calc(14px + env(safe-area-inset-bottom));
+      color: #e2f0ea;
       background: #153d3b;
       border-top: 1px solid #2d5a51;
-      font-size: .82rem;
+      font-size: .9rem;
+      font-weight: 600;
       text-align: center;
     }
     .edit-modal {
@@ -318,12 +318,12 @@
       </div>
       <div class="filters" role="search">
         <div class="field">
-          <label for="search">Search room number</label>
-          <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="Enter a room number">
+          <label for="search-room">Search room number</label>
+          <input id="search-room" type="search" inputmode="search" autocomplete="off" placeholder="Enter a room number">
         </div>
         <div class="field">
-          <label for="filter">Status</label>
-          <select id="filter" autocomplete="off">
+          <label for="filter-status">Status</label>
+          <select id="filter-status" autocomplete="off">
             <option value="all" selected>All statuses</option>
             <option value="New">New</option>
             <option value="Working">Working</option>
@@ -341,8 +341,21 @@
   <dialog id="edit-modal" class="edit-modal" aria-labelledby="edit-heading">
     <form id="edit-form" novalidate>
       <h2 id="edit-heading">Edit complaint</h2>
-      <p class="field-help">Update the description to help explain the issue.</p>
+      <p class="field-help">Update the room, category, or description.</p>
       <input id="edit-complaint-id" name="complaintId" type="hidden">
+      <div class="field">
+        <label for="edit-room-number">Room number</label>
+        <input id="edit-room-number" name="roomNumber" type="text" maxlength="40" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="edit-category">Category</label>
+        <select id="edit-category" name="category" required>
+          <option value="">Select a category</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Equipment">Equipment</option>
+          <option value="Furniture">Furniture</option>
+        </select>
+      </div>
       <div class="field">
         <label for="edit-description">What is wrong?</label>
         <textarea id="edit-description" name="description" maxlength="1000" required></textarea>
