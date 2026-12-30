@@ -64,8 +64,8 @@ complaintForm.addEventListener("submit", (event) => {
   formMessage.textContent = "Complaint submitted.";
 
   // Saving already refreshes the list. Clear active filters to reveal the new report.
-  const search = document.getElementById("search");
-  const filter = document.getElementById("filter");
+  const search = document.getElementById("search-room");
+  const filter = document.getElementById("filter-status");
   if (search.value || filter.value !== "all") {
     search.value = "";
     filter.value = "all";
